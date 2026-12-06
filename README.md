@@ -2,7 +2,7 @@
 
 Final project for BUS 32120, Data Analysis with Python and SQL. Census ACS data plus Zillow ZHVI/ZORI data, 14 SQL queries, and three models on 52 large U.S. metros.
 
-**Target audience:** an individual investor or small firm buying residential rental property who must choose which metros to research first.
+**Target audience:** an individual investor or firm buying residential rental property who must choose which metros to research first.
 
 ## Files
 | File | What it is |
