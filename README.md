@@ -1,4 +1,4 @@
-# Where should a small residential investor look first?
+# Where should a residential investor look first?
 
 Final project for BUS 32120, Data Analysis with Python and SQL. Census ACS data plus Zillow ZHVI/ZORI data, 14 SQL queries, and three models on 52 large U.S. metros.
 
