@@ -202,26 +202,28 @@ LIMIT 10;
 
 -- Query 11: Window + group by: does higher yield mean more or less appreciation?
 -- Uses: WINDOW (NTILE), GROUP BY, JOIN
--- What: Splits the 52 metros into four yield groups (quartiles) and compares past and recent price growth across the groups.
--- How:  NTILE(4) OVER (ORDER BY yield) assigns each metro a quartile; the outer GROUP BY averages growth within each quartile.
+-- What: Ranks the 52 metros by yield and splits them into four equal groups of 13 (Lowest yield, Lower-middle yield, Upper-middle yield, Highest yield), then compares past and recent price growth across the groups.
+-- How:  NTILE(4) OVER (ORDER BY yield) assigns each metro to a yield group (1 = lowest yield, 4 = highest); the outer GROUP BY averages growth within each group.
 -- Why:  Directly tests the project's central question (do cash flow and appreciation conflict?) without assuming a straight-line relationship, which a single correlation does.
--- Finding: Lowest-yield quartile: prices fell 1.8% on average since Oct 2024. The other three quartiles rose 0.6% to 2.8%. Past growth is similar across quartiles (50% to 59%), so there is no strong trade-off between yield and appreciation; if anything, higher-yield metros did better recently.
-WITH quartiles AS (
+-- Finding: Lowest-yield group: prices fell 1.8% on average since Oct 2024. The other three groups rose 0.6% to 2.8%. Past growth is similar across the four yield groups (50% to 59%), so there is no strong trade-off between yield and appreciation; if anything, higher-yield metros did better recently.
+WITH yield_groups AS (
     SELECT z.zillow_rent_to_value,
            c.home_value_growth_pct,
            z.zhvi_recent_growth_pct,
-           NTILE(4) OVER (ORDER BY z.zillow_rent_to_value) AS yield_quartile      -- 1 = lowest yield, 4 = highest
+           NTILE(4) OVER (ORDER BY z.zillow_rent_to_value) AS yield_group_number      -- 1 = lowest yield, 4 = highest
     FROM census_metros AS c
     JOIN zillow_metros AS z ON z.zillow_name = c.zillow_name
 )
-SELECT yield_quartile,
+SELECT yield_group_number,
+       CASE yield_group_number WHEN 1 THEN 'Lowest yield' WHEN 2 THEN 'Lower-middle yield'
+                               WHEN 3 THEN 'Upper-middle yield' ELSE 'Highest yield' END AS yield_group,
        COUNT(*)                                  AS n_metros,
        ROUND(AVG(zillow_rent_to_value), 2)       AS avg_yield_pct,
        ROUND(AVG(home_value_growth_pct), 1)      AS avg_past_growth_pct,
        ROUND(AVG(zhvi_recent_growth_pct), 1)     AS avg_growth_since_oct_2024_pct
-FROM quartiles
-GROUP BY yield_quartile
-ORDER BY yield_quartile;
+FROM yield_groups
+GROUP BY yield_group_number
+ORDER BY yield_group_number;
 
 -- Query 12: Subquery in WHERE: high-yield metros whose prices are still rising
 -- Uses: SUBQUERY (scalar and IN), JOIN
