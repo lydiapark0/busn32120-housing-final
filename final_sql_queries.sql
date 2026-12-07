@@ -61,7 +61,7 @@ LIMIT 10;
 -- What: Finds Metro areas that exist in the new table but not in the old one.
 -- How:  LEFT JOIN keeps every row of the new table; WHERE old.cbsa_code IS NULL keeps only the rows with no partner.
 -- Why:  An inner join drops these metros silently. Census redraws metro boundaries and codes between releases, so we must see who is lost and whether any large metro is affected.
--- Finding: Cleveland (2.17 million people) is the only large metro with no 2015-2019 match: Census changed its code from 17460 to 17410 and shortened the name. An inner join would have dropped it silently. The other unmatched areas are all under 705,000 people. Python applies a one-line code crosswalk, which brings the sample to 52 large metros (the midterm had 51); later queries join on `cbsa_code_matched`.
+-- Finding: Cleveland (2.17 million people) is the only large metro with no 2015-2019 match: Census changed its code from 17460 to 17410 and shortened the name. An inner join would have dropped it silently. The other unmatched areas are all under 705,000 people. Python applies a one-line code crosswalk, which brings the sample to 52 large metros (a plain inner join gives 51); later queries join on `cbsa_code_matched`.
 SELECT n.cbsa_code, n.metro_name, n.population
 FROM acs_2024 AS n
 LEFT JOIN acs_2019 AS o ON o.cbsa_code = n.cbsa_code
